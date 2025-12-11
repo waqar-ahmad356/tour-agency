@@ -6,6 +6,7 @@ import TourCard from "@/components/TourCard";
 import TourSearch from "@/components/TourSearch";
 import TourFilters from "@/components/TourFilters";
 import Pagination from "@/components/Pagination";
+import Spinner from "@/components/Spinner";
 import { Tour, fetchTours } from "@/services/TourServices";
 
 export default function ToursPage() {
@@ -54,7 +55,14 @@ export default function ToursPage() {
     return filteredTours.slice(start, end);
   }, [filteredTours, page]);
 
-  if (isLoading) return <p className="text-center mt-10">Loading tours...</p>;
+  if (isLoading) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="text-center">
+        <Spinner size="lg" className="mx-auto mb-4" />
+        <p className="text-gray-600">Loading tours...</p>
+      </div>
+    </div>
+  );
   if (error)
     return (
       <p className="text-center mt-10 text-red-500">Error loading tours.</p>
@@ -74,7 +82,10 @@ export default function ToursPage() {
 
         {/* Category Filters */}
         <div className="mb-8">
-          <TourFilters onFilter={(categoryId) => setSelectedCategory(categoryId)} />
+          <TourFilters 
+            onFilter={(categoryId) => setSelectedCategory(categoryId)} 
+            selectedCategory={selectedCategory}
+          />
         </div>
 
         {/* Tours Grid */}

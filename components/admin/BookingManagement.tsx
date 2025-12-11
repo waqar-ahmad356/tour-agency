@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import axios from "axios";
 import ConfirmationModal from "../ConfirmationModal";
+import Spinner from "../Spinner";
 
 interface Booking {
   _id: string;
@@ -28,6 +29,8 @@ export default function BookingManagement() {
   const [bookingToCancel, setBookingToCancel] = useState<{id: string, action: string} | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [bookingToDelete, setBookingToDelete] = useState<string | null>(null);
+  const [updating, setUpdating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const itemsPerPage = 10;
 
   useEffect(() => {
@@ -61,11 +64,14 @@ export default function BookingManagement() {
 
   const handleDeleteConfirm = async () => {
     if (bookingToDelete) {
+      setDeleting(true);
       try {
         await axios.delete(`/api/bookings/${bookingToDelete}`);
         fetchBookings();
       } catch (error) {
         console.error("Error deleting booking:", error);
+      } finally {
+        setDeleting(false);
       }
     }
     setShowDeleteModal(false);
@@ -73,11 +79,14 @@ export default function BookingManagement() {
   };
 
   const updateBookingStatus = async (id: string, status: string) => {
+    setUpdating(true);
     try {
       await axios.patch(`/api/admin/bookings/${id}`, { status });
       fetchBookings();
     } catch (error) {
       console.error("Error updating booking status:", error);
+    } finally {
+      setUpdating(false);
     }
   };
 
@@ -135,11 +144,10 @@ export default function BookingManagement() {
 
   if (loading) {
     return (
-      <div className="p-6">
-        <div className="animate-pulse space-y-4">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="bg-gray-200 h-24 rounded-lg"></div>
-          ))}
+      <div className="p-6 flex items-center justify-center min-h-64">
+        <div className="text-center">
+          <Spinner size="lg" className="mx-auto mb-4" />
+          <p className="text-gray-600">Loading bookings...</p>
         </div>
       </div>
     );
@@ -246,37 +254,43 @@ export default function BookingManagement() {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                     <div className="flex space-x-2">
-                      {booking.status === "pending" && (
+                      {updating ? (
+                        <Spinner size="sm" className="mx-auto" />
+                      ) : (
                         <>
+                          {booking.status === "pending" && (
+                            <>
+                              <button
+                                onClick={() => handleStatusChange(booking._id, "confirmed")}
+                                className="text-green-600 hover:text-green-900"
+                              >
+                                Confirm
+                              </button>
+                              <button
+                                onClick={() => handleStatusChange(booking._id, "cancelled")}
+                                className="text-red-600 hover:text-red-900"
+                              >
+                                Cancel
+                              </button>
+                            </>
+                          )}
+                          {booking.status === "confirmed" && (
+                            <button
+                              onClick={() => handleStatusChange(booking._id, "completed")}
+                              className="text-blue-600 hover:text-blue-900"
+                            >
+                              Complete
+                            </button>
+                          )}
                           <button
-                            onClick={() => handleStatusChange(booking._id, "confirmed")}
-                            className="text-green-600 hover:text-green-900"
+                            onClick={() => handleDeleteClick(booking._id)}
+                            className="text-red-600 hover:text-red-900 ml-2"
+                            title="Delete booking permanently"
                           >
-                            Confirm
-                          </button>
-                          <button
-                            onClick={() => handleStatusChange(booking._id, "cancelled")}
-                            className="text-red-600 hover:text-red-900"
-                          >
-                            Cancel
+                            Delete
                           </button>
                         </>
                       )}
-                      {booking.status === "confirmed" && (
-                        <button
-                          onClick={() => handleStatusChange(booking._id, "completed")}
-                          className="text-blue-600 hover:text-blue-900"
-                        >
-                          Complete
-                        </button>
-                      )}
-                      <button
-                        onClick={() => handleDeleteClick(booking._id)}
-                        className="text-red-600 hover:text-red-900 ml-2"
-                        title="Delete booking permanently"
-                      >
-                        Delete
-                      </button>
                     </div>
                   </td>
                 </tr>

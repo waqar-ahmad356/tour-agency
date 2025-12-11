@@ -1,6 +1,7 @@
 import { useBook } from "@/hooks/reactQuery/useBook";
 import { useBookingModal } from "@/app/context/BookingModalContext";
 import { useRouter } from "next/navigation";
+import Spinner from "@/components/Spinner";
 
 const BookingModal = () => {
   const { isOpen, selectedTour, closeModal } = useBookingModal();
@@ -8,6 +9,7 @@ const BookingModal = () => {
     mutate: bookTour,
     isError,
     isSuccess,
+    isPending,
   } = useBook(closeModal);
   const router = useRouter();
   const handleCheckout = () => {
@@ -35,9 +37,17 @@ const BookingModal = () => {
 
         <button
           onClick={handleCheckout}
-          className="w-full bg-orange-500 hover:bg-orange-600 text-white py-2 rounded-lg"
+          disabled={isPending}
+          className="w-full bg-orange-500 hover:bg-orange-600 text-white py-2 rounded-lg disabled:opacity-50 flex items-center justify-center"
         >
-          Checkout
+          {isPending ? (
+            <div className="flex items-center space-x-2">
+              <Spinner size="sm" className="border-white border-t-transparent" />
+              <span>Processing...</span>
+            </div>
+          ) : (
+            "Checkout"
+          )}
         </button>
 
         <button

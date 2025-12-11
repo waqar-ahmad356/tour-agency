@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import ConfirmationModal from "../ConfirmationModal";
+import Spinner from "../Spinner";
 
 interface Category {
   _id: string;
@@ -29,6 +30,8 @@ export default function TourManagement() {
   const [editingTour, setEditingTour] = useState<Tour | null>(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [tourToDelete, setTourToDelete] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -65,6 +68,7 @@ export default function TourManagement() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       const tourData = {
         ...formData,
@@ -82,6 +86,8 @@ export default function TourManagement() {
     } catch (error) {
       console.error("Error saving tour:", error);
       alert("Error saving tour. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -92,12 +98,15 @@ export default function TourManagement() {
 
   const handleDeleteConfirm = async () => {
     if (tourToDelete) {
+      setDeleting(true);
       try {
         await axios.delete(`/api/admin/tours/${tourToDelete}`);
         fetchTours();
       } catch (error) {
         console.error("Error deleting tour:", error);
         alert("Error deleting tour. Please try again.");
+      } finally {
+        setDeleting(false);
       }
     }
     setShowConfirmModal(false);
@@ -132,11 +141,10 @@ export default function TourManagement() {
 
   if (loading) {
     return (
-      <div className="p-6">
-        <div className="animate-pulse space-y-4">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="bg-gray-200 h-20 rounded-lg"></div>
-          ))}
+      <div className="p-6 flex items-center justify-center min-h-64">
+        <div className="text-center">
+          <Spinner size="lg" className="mx-auto mb-4" />
+          <p className="text-gray-600">Loading tours...</p>
         </div>
       </div>
     );
@@ -250,14 +258,23 @@ export default function TourManagement() {
               <div className="flex space-x-3">
                 <button
                   type="submit"
-                  className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg transition-colors duration-200"
+                  disabled={submitting}
+                  className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg transition-colors duration-200 disabled:opacity-50 flex items-center justify-center"
                 >
-                  {editingTour ? "Update" : "Create"}
+                  {submitting ? (
+                    <div className="flex items-center space-x-2">
+                      <Spinner size="sm" className="border-white border-t-transparent" />
+                      <span>{editingTour ? "Updating..." : "Creating..."}</span>
+                    </div>
+                  ) : (
+                    editingTour ? "Update" : "Create"
+                  )}
                 </button>
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg transition-colors duration-200"
+                  disabled={submitting}
+                  className="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg transition-colors duration-200 disabled:opacity-50"
                 >
                   Cancel
                 </button>

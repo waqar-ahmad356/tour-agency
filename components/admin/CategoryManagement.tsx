@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import ConfirmationModal from "../ConfirmationModal";
+import Spinner from "../Spinner";
 
 interface Category {
   _id: string;
@@ -17,6 +18,8 @@ export default function CategoryManagement() {
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [categoryToDelete, setCategoryToDelete] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -39,6 +42,7 @@ export default function CategoryManagement() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       if (editingCategory) {
         await axios.put(`/api/admin/categories/${editingCategory._id}`, formData);
@@ -49,6 +53,8 @@ export default function CategoryManagement() {
       resetForm();
     } catch (error) {
       console.error("Error saving category:", error);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -59,11 +65,14 @@ export default function CategoryManagement() {
 
   const handleDeleteConfirm = async () => {
     if (categoryToDelete) {
+      setDeleting(true);
       try {
         await axios.delete(`/api/admin/categories/${categoryToDelete}`);
         fetchCategories();
       } catch (error) {
         console.error("Error deleting category:", error);
+      } finally {
+        setDeleting(false);
       }
     }
     setShowConfirmModal(false);
@@ -87,11 +96,10 @@ export default function CategoryManagement() {
 
   if (loading) {
     return (
-      <div className="p-6">
-        <div className="animate-pulse space-y-4">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="bg-gray-200 h-16 rounded-lg"></div>
-          ))}
+      <div className="p-6 flex items-center justify-center min-h-64">
+        <div className="text-center">
+          <Spinner size="lg" className="mx-auto mb-4" />
+          <p className="text-gray-600">Loading categories...</p>
         </div>
       </div>
     );
@@ -178,14 +186,23 @@ export default function CategoryManagement() {
               <div className="flex space-x-3">
                 <button
                   type="submit"
-                  className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg transition-colors duration-200"
+                  disabled={submitting}
+                  className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg transition-colors duration-200 disabled:opacity-50 flex items-center justify-center"
                 >
-                  {editingCategory ? "Update" : "Create"}
+                  {submitting ? (
+                    <div className="flex items-center space-x-2">
+                      <Spinner size="sm" className="border-white border-t-transparent" />
+                      <span>{editingCategory ? "Updating..." : "Creating..."}</span>
+                    </div>
+                  ) : (
+                    editingCategory ? "Update" : "Create"
+                  )}
                 </button>
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg transition-colors duration-200"
+                  disabled={submitting}
+                  className="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 rounded-lg transition-colors duration-200 disabled:opacity-50"
                 >
                   Cancel
                 </button>

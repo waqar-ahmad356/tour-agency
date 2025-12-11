@@ -17,7 +17,7 @@ const processQueue = (error: any, token: string | null = null) => {
 };
 
 const api = axios.create({
-  baseURL: process.env.NODE_ENV === 'production' ? 'https://your-domain.com' : '',
+  baseURL: process.env.NODE_ENV === 'production' ? 'https://tour-agency-full.vercel.app' : '',
   headers: {
     'Content-Type': 'application/json',
   },

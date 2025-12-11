@@ -6,6 +6,7 @@ import { RootState } from "@/store/store";
 import { setBookingDetails } from "@/store/bookingSlice";
 import { useBook } from "@/hooks/reactQuery/useBook";
 import { useRouter } from "next/navigation";
+import Spinner from "@/components/Spinner";
 
 export default function BookingForm() {
   const dispatch = useDispatch();
@@ -201,9 +202,16 @@ export default function BookingForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-orange-500 hover:bg-orange-600 text-white py-3 rounded-lg font-semibold transition disabled:opacity-50"
+          className="w-full bg-orange-500 hover:bg-orange-600 text-white py-3 rounded-lg font-semibold transition disabled:opacity-50 flex items-center justify-center"
         >
-          {isLoading ? "Processing..." : "Checkout"}
+          {isLoading ? (
+            <div className="flex items-center space-x-2">
+              <Spinner size="sm" className="border-white border-t-transparent" />
+              <span>Processing...</span>
+            </div>
+          ) : (
+            "Checkout"
+          )}
         </button>
       </form>
     </div>

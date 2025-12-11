@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import StarRating from "./StarRating";
+import Spinner from "./Spinner";
 
 interface ReviewFormProps {
   tourId: string;
@@ -110,9 +111,16 @@ export default function ReviewForm({ tourId, onReviewSubmitted }: ReviewFormProp
           <button
             type="submit"
             disabled={isLoading || formData.rating === 0}
-            className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-lg font-medium transition disabled:opacity-50"
+            className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-lg font-medium transition disabled:opacity-50 flex items-center justify-center"
           >
-            {isLoading ? "Submitting..." : "Submit Review"}
+            {isLoading ? (
+              <div className="flex items-center space-x-2">
+                <Spinner size="sm" className="border-white border-t-transparent" />
+                <span>Submitting...</span>
+              </div>
+            ) : (
+              "Submit Review"
+            )}
           </button>
           <button
             type="button"

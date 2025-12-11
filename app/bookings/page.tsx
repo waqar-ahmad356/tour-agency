@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import { useDeleteBooking, useGetBooking } from "@/hooks/reactQuery/useBook";
+import Spinner from "@/components/Spinner";
 
 const BookingPage = () => {
   const router = useRouter();
@@ -24,7 +25,14 @@ const BookingPage = () => {
   }
 
   if (isLoading)
-    return <p className="text-center mt-10">Loading bookings...</p>;
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <Spinner size="lg" className="mx-auto mb-4" />
+          <p className="text-gray-600">Loading bookings...</p>
+        </div>
+      </div>
+    );
 
   if (isError)
     return (
@@ -133,16 +141,23 @@ const BookingPage = () => {
                     <div className="flex flex-col gap-2 lg:ml-6">
                       <button
                         onClick={() => cancelMutation.mutate(booking._id)}
-                        disabled={booking.status === "canceled" || booking.status === "cancelled"}
-                        className={`px-6 py-3 rounded-lg font-medium transition-colors ${
+                        disabled={booking.status === "canceled" || booking.status === "cancelled" || cancelMutation.isPending}
+                        className={`px-6 py-3 rounded-lg font-medium transition-colors flex items-center justify-center ${
                           booking.status === "canceled" || booking.status === "cancelled"
                             ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                            : "bg-red-500 hover:bg-red-600 text-white shadow-sm hover:shadow"
+                            : "bg-red-500 hover:bg-red-600 text-white shadow-sm hover:shadow disabled:opacity-50"
                         }`}
                       >
-                        {booking.status === "canceled" || booking.status === "cancelled"
-                          ? "Canceled"
-                          : "Cancel Booking"}
+                        {cancelMutation.isPending ? (
+                          <div className="flex items-center space-x-2">
+                            <Spinner size="sm" className="border-white border-t-transparent" />
+                            <span>Canceling...</span>
+                          </div>
+                        ) : booking.status === "canceled" || booking.status === "cancelled" ? (
+                          "Canceled"
+                        ) : (
+                          "Cancel Booking"
+                        )}
                       </button>
                       
                       <p className="text-xs text-gray-500 text-center">

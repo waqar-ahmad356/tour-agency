@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 
 interface Props {
   onFilter: (value: string) => void;
+  selectedCategory?: string;
 }
 
 interface Category {
@@ -11,9 +12,8 @@ interface Category {
   name: string;
 }
 
-export default function TourFilters({ onFilter }: Props) {
+export default function TourFilters({ onFilter, selectedCategory = "" }: Props) {
   const [categories, setCategories] = useState<Category[]>([]);
-  const [activeFilter, setActiveFilter] = useState("All");
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -30,8 +30,7 @@ export default function TourFilters({ onFilter }: Props) {
     fetchCategories();
   }, []);
 
-  const handleFilterClick = (categoryId: string, categoryName: string) => {
-    setActiveFilter(categoryName);
+  const handleFilterClick = (categoryId: string) => {
     onFilter(categoryId === "all" ? "" : categoryId);
   };
 
@@ -39,9 +38,9 @@ export default function TourFilters({ onFilter }: Props) {
     <div className="flex flex-wrap gap-4">
       <button
         key="all"
-        onClick={() => handleFilterClick("all", "All")}
+        onClick={() => handleFilterClick("all")}
         className={`px-5 py-2 border rounded-full transition ${
-          activeFilter === "All"
+          selectedCategory === ""
             ? "bg-orange-500 text-white"
             : "hover:bg-orange-500 hover:text-white"
         }`}
@@ -51,9 +50,9 @@ export default function TourFilters({ onFilter }: Props) {
       {categories.map((category) => (
         <button
           key={category._id}
-          onClick={() => handleFilterClick(category._id, category.name)}
+          onClick={() => handleFilterClick(category._id)}
           className={`px-5 py-2 border rounded-full transition ${
-            activeFilter === category.name
+            selectedCategory === category._id
               ? "bg-orange-500 text-white"
               : "hover:bg-orange-500 hover:text-white"
           }`}
