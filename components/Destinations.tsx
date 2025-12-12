@@ -3,7 +3,7 @@ import Image from "next/image";
 const destinations = [
   {
     name: "Paris, France",
-    image: "https://images.unsplash.com/photo-1522098543979-ffc7f79a2a19",
+    image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4",
   },
   {
     name: "Bali, Indonesia",

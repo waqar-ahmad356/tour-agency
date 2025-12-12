@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import ReviewSection from "@/components/ReviewSection";
+import Spinner from "@/components/Spinner";
 
 export default function TourDetails() {
   const params = useParams(); // <-- get params in client component
@@ -26,7 +27,12 @@ export default function TourDetails() {
   };
 
   if (isLoading) {
-    return <p className="text-center mt-10">Loading tour...</p>;
+    return (
+      <div className="text-center">
+        <Spinner size="lg" className="mx-auto mb-4" />
+        <p className="text-gray-600">Loading bookings...</p>
+      </div>
+    );
   }
 
   if (error || !tour) {
@@ -44,7 +50,7 @@ export default function TourDetails() {
         <div>
           <div className="relative w-full h-96 rounded-xl overflow-hidden">
             <Image
-              src={tour.images[0]}
+              src={tour.images[0] || tour.image}
               alt={tour.title}
               fill
               className="object-cover"
@@ -98,7 +104,7 @@ export default function TourDetails() {
           </div>
         </div>
       </div>
-      
+
       {/* Reviews Section */}
       <ReviewSection tourId={id as string} />
     </div>

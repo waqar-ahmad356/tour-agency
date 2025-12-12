@@ -18,12 +18,12 @@ export default function TourCard({ tour }: any) {
   const handleBookNow = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     if (!isAuthenticated) {
       router.push("/login");
       return;
     }
-    
+
     dispatch(selectTour(tour));
     router.push("/booking/checkout");
   };
@@ -33,7 +33,7 @@ export default function TourCard({ tour }: any) {
       <Link href={`/tours/${tour.id}`}>
         <div className="relative w-full h-52 cursor-pointer">
           <Image
-            src={tour.images[0]}
+            src={tour.images[0] || tour.image}
             alt={tour.title}
             fill
             className="object-cover"
@@ -43,7 +43,9 @@ export default function TourCard({ tour }: any) {
 
       <div className="p-5">
         <Link href={`/tours/${tour.id}`}>
-          <h3 className="font-semibold text-lg mb-2 cursor-pointer hover:text-blue-600">{tour.title}</h3>
+          <h3 className="font-semibold text-lg mb-2 cursor-pointer hover:text-blue-600">
+            {tour.title}
+          </h3>
         </Link>
 
         <p className="text-sm text-gray-600 mb-3 line-clamp-2">
@@ -59,7 +61,7 @@ export default function TourCard({ tour }: any) {
           )}
           {tour.duration && (
             <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded">
-              {tour.duration} day{tour.duration > 1 ? 's' : ''}
+              {tour.duration} day{tour.duration > 1 ? "s" : ""}
             </span>
           )}
           {tour.difficulty && (
@@ -77,7 +79,9 @@ export default function TourCard({ tour }: any) {
         <div className="flex items-center gap-2 mb-4">
           <StarRating rating={Math.round(averageRating)} readonly size="sm" />
           <span className="text-sm text-gray-600">
-            {averageRating > 0 ? `${averageRating.toFixed(1)} (${totalReviews})` : 'No reviews'}
+            {averageRating > 0
+              ? `${averageRating.toFixed(1)} (${totalReviews})`
+              : "No reviews"}
           </span>
         </div>
 

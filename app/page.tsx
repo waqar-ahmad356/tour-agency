@@ -4,18 +4,14 @@ import CTA from "@/components/CTA";
 import Destinations from "@/components/Destinations";
 import Hero from "@/components/Hero";
 import Link from "next/link";
-
 import TourCard from "@/components/TourCard";
 import WhyChooseUs from "@/components/WhyChooseUs";
 import { useTours } from "@/hooks/reactQuery/useTours";
+import Spinner from "@/components/Spinner";
 
 export default function HomePage() {
   const { data: tours, isLoading, error } = useTours();
 
-  if (isLoading) {
-    return <p className="text-center mt-10">Loading tours...</p>;
-  }
-  console.log(tours, "tours");
   if (error) {
     return (
       <p className="text-center mt-10 text-red-500">Failed to load tours.</p>
@@ -175,14 +171,20 @@ export default function HomePage() {
             Featured Tours
           </h2>
 
-          {tours && (tours as any[]).length > 0 ? (
+          {/* Loading Spinner */}
+          {isLoading && <Spinner size="lg" className="mx-auto mb-4" />}
+
+          {/* Tours Grid */}
+          {tours && tours.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {(tours as any[])?.map((tour: any) => (
+              {tours.map((tour: any) => (
                 <TourCard key={tour._id} tour={tour} />
               ))}
             </div>
           ) : (
-            <p className="text-center text-gray-500">No tours available.</p>
+            !isLoading && (
+              <p className="text-center text-gray-500">No tours available.</p>
+            )
           )}
         </div>
       </section>
